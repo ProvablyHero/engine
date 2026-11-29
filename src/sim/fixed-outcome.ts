@@ -24,6 +24,13 @@ export function simulateFixedOutcome(
   config: FixedSessionConfig, rtp: number, multiplier: number, wins: (rng: Prng) => boolean,
   progress?: (completed: number) => void,
 ): FixedSessionResult {
+  return simulatePayouts(config, rtp, rng => wins(rng) ? multiplier : 0, progress);
+}
+
+export function simulatePayouts(
+  config: FixedSessionConfig, rtp: number, grossMultiplier: (rng: Prng) => number,
+  progress?: (completed: number) => void,
+): FixedSessionResult {
   const { bet, bankroll, bets, sessions, seed } = config;
   const rng = xoshiro128ss(seed);
   const checkpoints = [...new Set(Array.from({ length: 51 }, (_, i) => Math.floor(i * bets / 50)))];
@@ -39,7 +46,7 @@ export function simulateFixedOutcome(
     paths[0].push(balance);
     for (let n = 1; n <= bets; n++) {
       if (balance + bet * 1e-12 < bet) break;
-      const payout = wins(rng) ? bet * multiplier : 0;
+      const payout = bet * grossMultiplier(rng);
       balance = Math.max(0, balance - bet + payout);
       wagered += bet;
       returned += payout;

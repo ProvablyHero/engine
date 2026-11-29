@@ -19,3 +19,5 @@ export { SHUFFLE_PLINKO_V1, shufflePlinkoPath } from "./adapters/shuffle/plinko-
 export { SHUFFLE_DICE_V1, shuffleDiceRoll, shuffleDiceFromWord } from "./adapters/shuffle/dice-v1.ts";
 export { SHUFFLE_MINES_V1, SHUFFLE_MINES_LIMITS, shuffleMinesPositions } from "./adapters/shuffle/mines-v1.ts";
 export { MINES_TILE_COUNT, MINES_SHUFFLE_RTP, MINES_SIMULATION_LIMITS, minesStats, drawMinesDemo, validateMinesSimulation, simulateMines, type MinesSettings, type MinesSimulationConfig, type MinesSimulationResult } from "./games/mines/index.ts";
+export { SHUFFLE_KENO_V1, KENO_LIMITS, shuffleKenoDraw } from "./adapters/shuffle/keno-v1.ts";
+export { KENO_SIMULATION_LIMITS, kenoStats, drawKenoDemo, simulateKeno, validateKenoSimulation, type KenoSimulationConfig, type KenoSimulationResult } from "./games/keno/index.ts";
