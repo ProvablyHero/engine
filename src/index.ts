@@ -17,3 +17,4 @@ export {DUEL_DICE_V1,DUEL_DICE_MAX_FAIR,duelDiceRoll,duelDiceFromHash} from "./a
 export {DUELBITS_DICE_V1,DUELBITS_PLINKO_V1,duelbitsDiceRoll,duelbitsPlinkoTicket,duelbitsTicketFromHash} from "./adapters/duelbits/v1.ts";
 export { SHUFFLE_PLINKO_V1, shufflePlinkoPath } from "./adapters/shuffle/plinko-v1.ts";
 export { SHUFFLE_DICE_V1, shuffleDiceRoll, shuffleDiceFromWord } from "./adapters/shuffle/dice-v1.ts";
+export { SHUFFLE_MINES_V1, SHUFFLE_MINES_LIMITS, shuffleMinesPositions } from "./adapters/shuffle/mines-v1.ts";
