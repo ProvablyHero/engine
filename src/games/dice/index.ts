@@ -1,5 +1,5 @@
 import {shuffleDiceFromWord} from '../../adapters/shuffle/dice-v1.ts';
-import {xoshiro128ss} from '../../core/prng.ts';
+import { FIXED_SESSION_LIMITS, simulateFixedOutcome, validateFixedSession, type FixedSessionConfig, type FixedSessionResult } from '../../sim/fixed-outcome.ts';
 import {bchGamesDiceStats,bchGamesDiceFromWord} from '../../adapters/bch-games/dice-v1.ts';
 
 /** An illustrative discrete game, NOT an operator's provably-fair algorithm. */
@@ -8,8 +8,8 @@ export const DICE_OUTCOMES=10_000;
 export type DiceMode='under'|'over'|'inside'|'outside'|'pairs';
 export type DiceProfile='illustrative'|'bch-games-v1'|'bc-game-v1'|'bc-game-classic-v1'|'stake-v1'|'duel-v1'|'duelbits-v1'|'shuffle-v1';
 export type DiceRules={chanceBps:number;houseEdge:number;mode:DiceMode;profile?:DiceProfile; /** Inclusive start of an interval in hundredths. */ start?:number};
-export type DiceSimulationConfig=DiceRules&{bet:number;bankroll:number;bets:number;sessions:number;seed:string};
-export const DICE_LIMITS={maxBets:100_000,maxSessions:10_000,maxTotal:10_000_000} as const;
+export type DiceSimulationConfig=DiceRules&FixedSessionConfig;
+export const DICE_LIMITS=FIXED_SESSION_LIMITS;
 const finite=(v:number,min:number,max:number)=>Number.isFinite(v)&&v>=min&&v<=max;
 export const DICE_PROFILES={
  'illustrative':{name:'Custom model',maxChance:9999,edge:null,maxRoll:9999,modes:['under','over'],scope:'Illustrative probability model.'},
@@ -108,35 +108,18 @@ export function drawDiceForRules(rules:DiceRules,next32:()=>number=()=>crypto.ge
  for(let i=0;i<128;i++){const n=word();if(n<limit)return n%size;}
  throw new Error('Random source did not yield an acceptable word');
 }
-export function validateDiceSimulation(c:DiceSimulationConfig):void{
- validateDiceRules(c);
- if(!finite(c.bet,.01,1e6)||!finite(c.bankroll,1,1e9)||c.bankroll<c.bet||!Number.isInteger(c.bets)||!finite(c.bets,1,DICE_LIMITS.maxBets)||!Number.isInteger(c.sessions)||!finite(c.sessions,1,DICE_LIMITS.maxSessions)||c.bets*c.sessions>DICE_LIMITS.maxTotal||typeof c.seed!=='string'||!/^[A-Za-z0-9._:-]{1,64}$/.test(c.seed))throw new RangeError('Invalid or excessive simulation settings');
+export function validateDiceSimulation(config: DiceSimulationConfig): void {
+ validateDiceRules(config);
+ validateFixedSession(config);
 }
-export type DiceSimulationResult={mean:number;median:number;p10:number;p90:number;bustRate:number;profitRate:number;wagered:number;expectedLoss:number;observedRtp:number|null;completedBets:number;checkpoints:number[];samples:number[][];medianPath:number[]};
+export type DiceSimulationResult = FixedSessionResult;
+
 /** Fixed stakes only; stop a session when it cannot fund its next wager. */
-export function simulateDice(c:DiceSimulationConfig,progress?:(completed:number)=>void):DiceSimulationResult{
- validateDiceSimulation(c);
- const stats=diceStats(c),rng=xoshiro128ss(c.seed);
- const intervals=diceIntervals(c),checkpoints=[...new Set(Array.from({length:51},(_,i)=>Math.floor(i*c.bets/50)))];
- const paths=checkpoints.map(()=>[] as number[]),samples:number[][]=[],endings:number[]=[];
- let stopped=0,profitable=0,completedBets=0,wagered=0,returned=0;
- for(let session=0;session<c.sessions;session++){
-  let balance=c.bankroll,index=1;
-  const sample:number[]=[balance];paths[0].push(balance);
-  for(let n=1;n<=c.bets;n++){
-   if(balance+c.bet*1e-12<c.bet)break;
-   const roll=drawDiceForRules(c,rng.next32),won=intervals.some(([lo,hi])=>roll>=lo&&roll<hi);
-   const payout=won?c.bet*stats.multiplier:0;
-   balance=Math.max(0,balance-c.bet+payout);wagered+=c.bet;returned+=payout;completedBets++;
-   if(n===checkpoints[index]){paths[index].push(balance);sample.push(balance);index++;}
-  }
-  while(index<checkpoints.length){paths[index].push(balance);sample.push(balance);index++;}
-  if(balance+c.bet*1e-12<c.bet)stopped++;
-  if(balance>c.bankroll)profitable++;
-  endings.push(balance);if(session<20)samples.push(sample);
-  if(session%25===0||session===c.sessions-1)progress?.(session+1);
- }
- const quantile=(values:number[],q:number)=>{const pos=(values.length-1)*q,i=Math.floor(pos);return values[i]+(values[Math.min(i+1,values.length-1)]-values[i])*(pos-i);};
- endings.sort((a,b)=>a-b);
- return {mean:endings.reduce((a,b)=>a+b,0)/c.sessions,median:quantile(endings,.5),p10:quantile(endings,.1),p90:quantile(endings,.9),bustRate:stopped/c.sessions,profitRate:profitable/c.sessions,wagered,expectedLoss:wagered*(1-stats.rtp),observedRtp:wagered?returned/wagered:null,completedBets,checkpoints,samples,medianPath:paths.map(p=>quantile(p.sort((a,b)=>a-b),.5))};
+export function simulateDice(config: DiceSimulationConfig, progress?: (completed: number) => void): DiceSimulationResult {
+ validateDiceSimulation(config);
+ const { intervals, rtp, multiplier } = diceStats(config);
+ return simulateFixedOutcome(config, rtp, multiplier, rng => {
+  const roll = drawDiceForRules(config, rng.next32);
+  return intervals.some(([lo, hi]) => roll >= lo && roll < hi);
+ }, progress);
 }

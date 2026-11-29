@@ -18,3 +18,4 @@ export {DUELBITS_DICE_V1,DUELBITS_PLINKO_V1,duelbitsDiceRoll,duelbitsPlinkoTicke
 export { SHUFFLE_PLINKO_V1, shufflePlinkoPath } from "./adapters/shuffle/plinko-v1.ts";
 export { SHUFFLE_DICE_V1, shuffleDiceRoll, shuffleDiceFromWord } from "./adapters/shuffle/dice-v1.ts";
 export { SHUFFLE_MINES_V1, SHUFFLE_MINES_LIMITS, shuffleMinesPositions } from "./adapters/shuffle/mines-v1.ts";
+export { MINES_TILE_COUNT, MINES_SHUFFLE_RTP, MINES_SIMULATION_LIMITS, minesStats, drawMinesDemo, validateMinesSimulation, simulateMines, type MinesSettings, type MinesSimulationConfig, type MinesSimulationResult } from "./games/mines/index.ts";
