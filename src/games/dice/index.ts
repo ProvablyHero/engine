@@ -1,3 +1,4 @@
+import {shuffleDiceFromWord} from '../../adapters/shuffle/dice-v1.ts';
 import {xoshiro128ss} from '../../core/prng.ts';
 import {bchGamesDiceStats,bchGamesDiceFromWord} from '../../adapters/bch-games/dice-v1.ts';
 
@@ -5,7 +6,7 @@ import {bchGamesDiceStats,bchGamesDiceFromWord} from '../../adapters/bch-games/d
 export const DICE_MODEL_VERSION='dice-illustrative-v1';
 export const DICE_OUTCOMES=10_000;
 export type DiceMode='under'|'over'|'inside'|'outside'|'pairs';
-export type DiceProfile='illustrative'|'bch-games-v1'|'bc-game-v1'|'bc-game-classic-v1'|'stake-v1'|'duel-v1'|'duelbits-v1';
+export type DiceProfile='illustrative'|'bch-games-v1'|'bc-game-v1'|'bc-game-classic-v1'|'stake-v1'|'duel-v1'|'duelbits-v1'|'shuffle-v1';
 export type DiceRules={chanceBps:number;houseEdge:number;mode:DiceMode;profile?:DiceProfile; /** Inclusive start of an interval in hundredths. */ start?:number};
 export type DiceSimulationConfig=DiceRules&{bet:number;bankroll:number;bets:number;sessions:number;seed:string};
 export const DICE_LIMITS={maxBets:100_000,maxSessions:10_000,maxTotal:10_000_000} as const;
@@ -15,6 +16,7 @@ export const DICE_PROFILES={
  'bch-games-v1':{name:'BCH.games',maxChance:9799,edge:.02,maxRoll:9999,modes:['under','over'],scope:'Checked payout rules. Currency settlement excluded.'},
  'bc-game-v1':{name:'BC.Game · Dice98',maxChance:9799,edge:.02,maxRoll:9999,modes:['under','over','inside','outside'],scope:'Reference estimate: 98% nominal return with four-decimal downward payout rounding, consistent with captured payouts. Full payout rules are not confirmed.'},
  'bc-game-classic-v1':{name:'BC.Game · Classic',maxChance:9799,edge:.02,maxRoll:10000,modes:['under','over'],scope:'Reference estimate: 98% nominal return on the Classic grid. Full payout rules are not confirmed.'},
+ 'shuffle-v1':{name:'Shuffle.com',maxChance:9800,edge:.01,maxRoll:10000,modes:['under','over'],scope:'Captured client rules and exact roll probabilities. Zero-stake Over results matched announced multipliers; currency settlement requires separate evidence.'},
  'stake-v1':{name:'Stake',maxChance:9800,edge:.01,maxRoll:10000,modes:['under','over'],scope:'Reference: public client payout formula and display rounding. Server settlement is not confirmed.'},
  'duel-v1':{name:'Duel.com · base tier',maxChance:9990,edge:.001,maxRoll:10000,modes:['under','over'],scope:'Reference estimate: 0.1% base-tier edge and four-decimal payout, matching captured Over 50.05. Other targets are model estimates. Higher stake tiers and cashback excluded.'},
  'duelbits-v1':{name:'Duelbits',maxChance:9800,edge:1-1/1.01,maxRoll:9999,modes:['under','over','inside','outside','pairs'],scope:'Reference: announced multiplier formula. Interval boundaries use half-open ranges; boundary settlement and currency settlement are not confirmed.'},
@@ -61,7 +63,7 @@ export function diceStats(rules:DiceRules){
  if(rules.profile==='bch-games-v1')return {...bchGamesDiceStats(diceThreshold(rules.chanceBps,rules.mode)/100,rules.mode as 'under'|'over'),maxRoll:9999,intervals:diceIntervals(rules)};
  const p=diceProfile(rules),size=p.maxRoll+1,intervals=diceIntervals(rules),words=2**32;
  const probability=intervals.reduce((sum,[lo,hi])=>{
-  if(rules.profile==='stake-v1')return sum+(Math.ceil(hi*words/size)-Math.ceil(lo*words/size))/words;
+  if(rules.profile==='stake-v1'||rules.profile==='shuffle-v1')return sum+(Math.ceil(hi*words/size)-Math.ceil(lo*words/size))/words;
   if(rules.profile==='duelbits-v1'){
    const q=Math.floor(words/size),tail=words%size;
    return sum+((hi-lo)*q+Math.max(0,Math.min(hi,tail)-lo))/words;
@@ -73,6 +75,7 @@ export function diceStats(rules:DiceRules){
  let multiplier=(1-rules.houseEdge)/(rules.chanceBps/size);
  if(rules.profile==='bc-game-classic-v1')multiplier=.98/(rules.chanceBps/10000);
  if(rules.profile==='stake-v1')multiplier=Math.round((.99/(rules.chanceBps/10000))*10000)/10000;
+ if(rules.profile==='shuffle-v1')multiplier=Math.round(99_000_000/rules.chanceBps)/10000;
  if(rules.profile==='duelbits-v1')multiplier=10000/(rules.chanceBps*1.01);
  if(rules.profile==='bc-game-v1')multiplier=Math.floor(multiplier*10000)/10000;
  if(rules.profile==='duel-v1')multiplier=Math.round(multiplier*10000)/10000;
@@ -99,6 +102,7 @@ export function drawDiceForRules(rules:DiceRules,next32:()=>number=()=>crypto.ge
  const word=()=>{const n=next32();if(!Number.isInteger(n)||!finite(n,0,0xffffffff))throw new RangeError('Invalid random word');return n;};
  if(rules.profile==='bch-games-v1')return bchGamesDiceFromWord(word()).ticks;
  if(rules.profile==='stake-v1')return Math.floor(word()/2**32*10001);
+ if(rules.profile==='shuffle-v1')return shuffleDiceFromWord(word()).ticks;
  if(rules.profile==='duelbits-v1')return word()%10000;
  const size=diceProfile(rules).maxRoll+1,limit=Math.floor(2**32/size)*size;
  for(let i=0;i<128;i++){const n=word();if(n<limit)return n%size;}
