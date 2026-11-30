@@ -1,9 +1,12 @@
 # Changelog
 
-## [0.6.0] - 2026-10-27
+## [0.6.0] - 2026-11-30
 
 - Add Duelbits Dice and Plinko published SHA-256 ticket reference adapters. No disclosed captured seeds are available; neither adapter is Verified. Plinko v2 path, slot and payout mapping are outside this ticket-only implementation.
 - Preserve the published modulo mappings, exact seed/client text and bounded nonce inputs, with independent SHA-256 regression tests.
+- Add verified Shuffle.com Plinko, Dice, Mines, Keno, Limbo and Crash replay adapters.
+- Add Mines and Keno probability and fixed-stake simulation tools, plus Limbo target and Crash auto cash-out models.
+- Reproduce 22 captured Shuffle Limbo multipliers and 29 Crash points. The Crash verifier also derives the preceding round hash and matches 28 captured links in the chain.
 
 ## [0.5.0] - 2026-10-27
 

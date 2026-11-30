@@ -1,8 +1,8 @@
 # ProvablyHero Engine
 
-**Replay a revealed Plinko or Dice bet and check the mathematics behind it.** Pure TypeScript for browser-side odds, RTP, bankroll simulations and versioned provably fair adapters, used by [ProvablyHero](https://provablyhero.com).
+**Replay completed Plinko, Dice, Mines, Keno, Limbo and Crash rounds.** ProvablyHero Engine provides browser-side odds, RTP, bankroll simulations and versioned replay adapters for [ProvablyHero](https://provablyhero.com).
 
-[Try the tools](https://provablyhero.com/plinko) · [Replay a supported bet](https://provablyhero.com/verify) · [Adapter status](https://provablyhero.com/status) · [Issues](https://github.com/ProvablyHero/engine/issues) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+[Try the tools](https://provablyhero.com/tools) · [Replay a supported bet](https://provablyhero.com/verify) · [Adapter status](https://provablyhero.com/status) · [Issues](https://github.com/ProvablyHero/engine/issues) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
 The runtime has no third-party dependencies, network requests, database access or secrets. It uses Web Crypto and runs in browsers, Cloudflare Workers and Node.
 
@@ -37,21 +37,22 @@ Stake support is `reference`: it implements the published scheme but we have no 
 
 A matching path/slot and server-seed commitment are specific checks. They do not prove operator solvency, withdrawals, every aspect of fairness or that a particular multiplier table was in use. The returned slot is **zero-based**; `0` means left and `1` means right in a path. This package does not supply operator payout tables or compare the payout of a bet.
 
-Seeds are used verbatim as UTF-8 strings, not hex-decoded or trimmed. Current input policies accept `A–Z`, `a–z`, digits, `.`, `_`, `:` and `-`, with server seeds up to 256 characters and client seeds up to 128. Seeds outside this supported subset are rejected; a rejected seed is not evidence of an unfair bet. Nonces must be nonnegative safe integers.
+Seed encoding depends on the adapter. Stake and BCH.games use the seed text, Duel.com decodes its hexadecimal server seed to bytes, and Shuffle Crash takes a disclosed round hash and a Bitcoin block hash. For seed-pair adapters, use the inputs required by the adapter and a nonnegative safe-integer nonce.
 
 ## Supported adapters
 
-| Platform | Plinko | Dice | Limbo | Mines | Crash |
-| --- | --- | --- | --- | --- | --- |
-| BC.Game | ✓ Verified | ✓ Verified | — | — | — |
-| BCH.games | ✓ Verified | ✓ Verified | — | — | — |
-| Duel.com | ✓ Verified | ✓ Verified | — | — | — |
-| Duelbits | ◐ Reference | ◐ Reference | — | — | — |
-| Stake | ◐ Reference | ◐ Reference | — | — | — |
+| Platform | Plinko | Dice | Limbo | Mines | Keno | Crash |
+| --- | --- | --- | --- | --- | --- | --- |
+| BC.Game | ✓ Verified | ✓ Verified | — | — | — | — |
+| BCH.games | ✓ Verified | ✓ Verified | — | — | — | — |
+| Duel.com | ✓ Verified | ✓ Verified | — | — | — | — |
+| Duelbits | ◐ Reference | ◐ Reference | — | — | — | — |
+| Stake | ◐ Reference | ◐ Reference | — | — | — | — |
+| Shuffle.com | ✓ Verified | ✓ Verified | ✓ Verified | ✓ Verified | ✓ Verified | ✓ Verified |
 
 Live status, evidence and the date each adapter was last checked: [provablyhero.com/status](https://provablyhero.com/status). Every change is listed in the [site changelog](https://provablyhero.com/changelog).
 
-| Operator / game | Adapter | Status | Evidence in this repository |
+| Operator / game | Adapter | Status | Replay evidence |
 | --- | --- | --- | --- |
 | BCH.games Plinko, 8–16 rows | `bch-games-plinko-v1` | **verified** | Eight disclosed rounds; commitment, full-path and slot checks |
 | BC.Game Classic Plinko, 8–16 rows | `bc-game-plinko-v1` | **verified** | Four disclosed Classic rounds with a recorded pre-bet hash, full paths and slots; seven additional replays |
@@ -64,6 +65,12 @@ Live status, evidence and the date each adapter was last checked: [provablyhero.
 | Duelbits Plinko ticket | `duelbits-plinko-v1` | **reference** | Published ticket only; current v2 path, slot and payouts are not replayed. |
 | Duel.com Dice, 0.00–100.00 | `duel-dice-v1` | **verified** | Thirteen captured results, full pre-bet commitment and later disclosure. Result replay only; payout tiers and settlement are separate. |
 | Duel.com Plinko, 8–16 rows | `duel-plinko-v1` | **verified** | Eleven captured slots; full pre-request byte-seed commitment and later disclosure. Computed paths are not observed API paths. |
+| Shuffle.com Plinko | `shuffle-plinko-v1` | **verified** | Captured paths and slots with a saved seed commitment |
+| Shuffle.com Dice | `shuffle-dice-v1` | **verified** | Captured Over results and announced payout multipliers |
+| Shuffle.com Limbo | `shuffle-limbo-v1` | **verified** | 22 disclosed multipliers with a saved seed commitment |
+| Shuffle.com Mines | `shuffle-mines-v1` | **verified** | Captured mine positions and disclosed seed pairs |
+| Shuffle.com Keno | `shuffle-keno-v1` | **verified** | 18 ordered draws with a saved seed commitment |
+| Shuffle.com Crash | `shuffle-crash-v1` | **verified** | 29 crash points and 28 consecutive SHA-256 chain links |
 
 `verified` means replay agreement with the captured disclosed rounds for the named adapter version. `reference` means an implementation of the documented algorithm without those independent real-round checks. Neither is a casino endorsement or a claim about future wins. Operator status on the website also depends on its separately reviewed data; adding an engine adapter does not automatically list an operator there.
 
@@ -99,18 +106,18 @@ npm run security:audit  # lockfile dependency audit; needs network access
 
 ## Versions and layout
 
-`ENGINE_VERSION`, package version and release tag must agree. The website displays the exported engine version in odds, simulation results and CSV downloads; it must rebuild when the engine changes. Algorithm version (`v1`) is separate from engine semver (`0.2.0`) and payout table version (a capture date).
+`ENGINE_VERSION`, package version and release tag must agree. The website displays the exported engine version in odds, simulation results and CSV downloads. Algorithm version (`v1`) is separate from engine semver (`0.6.0`) and payout table version (a capture date). GitHub Actions checks pushes. A site release requires refreshing the installed dependency from the sibling engine checkout before building and deploying.
 
 ```text
 src/core/         Web Crypto, byte-to-float stream, input limits, PRNG and engine version
-src/adapters/     Versioned operator-specific Plinko and Dice replay
-src/games/plinko/ Exact distribution, RTP, statistics and demo settlement
+src/adapters/     Versioned operator-specific round replay
+src/games/        Odds, payout models, demo settlement and game-specific simulation
 src/sim/          Bounded session simulations and convergence
 test-vectors/    Disclosed-round and explicitly synthetic fixtures
 examples/         Runnable replay examples
 ```
 
-The data project is a separate phase: versioned multiplier JSON, source captures and CSV downloads, intended for CC BY 4.0 publication after its own review. This code repository is MIT licensed; it does not grant rights to operator websites or their screenshots.
+The engine’s MIT license covers this code repository. Operator data and replay evidence have their own provenance. See the [adapter status page](https://provablyhero.com/status) for capture scope and source links.
 
 ## Bugs and contributions
 
