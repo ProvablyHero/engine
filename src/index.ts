@@ -21,3 +21,5 @@ export { SHUFFLE_MINES_V1, SHUFFLE_MINES_LIMITS, shuffleMinesPositions } from ".
 export { MINES_TILE_COUNT, MINES_SHUFFLE_RTP, MINES_SIMULATION_LIMITS, minesStats, drawMinesDemo, validateMinesSimulation, simulateMines, type MinesSettings, type MinesSimulationConfig, type MinesSimulationResult } from "./games/mines/index.ts";
 export { SHUFFLE_KENO_V1, KENO_LIMITS, shuffleKenoDraw } from "./adapters/shuffle/keno-v1.ts";
 export { KENO_SIMULATION_LIMITS, kenoStats, drawKenoDemo, simulateKeno, validateKenoSimulation, type KenoSimulationConfig, type KenoSimulationResult } from "./games/keno/index.ts";
+export { SHUFFLE_LIMBO_V1, LIMBO_LIMITS, shuffleLimboFromWord, shuffleLimboMultiplier } from "./adapters/shuffle/limbo-v1.ts";
+export { LIMBO_SIMULATION_LIMITS, limboStats, drawLimboDemo, validateLimboSimulation, simulateLimbo, type LimboSimulationConfig, type LimboSimulationResult } from "./games/limbo/index.ts";
