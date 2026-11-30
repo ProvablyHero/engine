@@ -23,3 +23,5 @@ export { SHUFFLE_KENO_V1, KENO_LIMITS, shuffleKenoDraw } from "./adapters/shuffl
 export { KENO_SIMULATION_LIMITS, kenoStats, drawKenoDemo, simulateKeno, validateKenoSimulation, type KenoSimulationConfig, type KenoSimulationResult } from "./games/keno/index.ts";
 export { SHUFFLE_LIMBO_V1, LIMBO_LIMITS, shuffleLimboFromWord, shuffleLimboMultiplier } from "./adapters/shuffle/limbo-v1.ts";
 export { LIMBO_SIMULATION_LIMITS, limboStats, drawLimboDemo, validateLimboSimulation, simulateLimbo, type LimboSimulationConfig, type LimboSimulationResult } from "./games/limbo/index.ts";
+export { SHUFFLE_CRASH_V1, SHUFFLE_CRASH_BLOCK_HASH, SHUFFLE_CRASH_MAX_RESULT, shuffleCrashReplay } from "./adapters/shuffle/crash-v1.ts";
+export { crashStats, drawCrashDemo, simulateCrash, validateCrashSimulation, type CrashSimulationConfig, type CrashSimulationResult } from "./games/crash/index.ts";
