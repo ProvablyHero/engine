@@ -33,7 +33,7 @@ export function acceptsDraft(value: unknown, policy: InputPolicy): value is stri
 export function inputError(value: unknown, policy: InputPolicy): string | null {
   if (!acceptsDraft(value, policy)) return `Use the allowed characters, without spaces, up to ${policy.maxLength} characters.`;
   if (value === "") return policy.optional ? null : "Enter a value.";
-  if (policy.kind === "hash") return value.length === 64 ? null : "Enter exactly 64 hexadecimal characters.";
+  if (policy.kind === "hash") return value.length === policy.maxLength ? null : `Enter exactly ${policy.maxLength} hexadecimal characters.`;
   if (policy.kind === "seed") return null;
   if (!/^\d+(?:\.\d+)?$/.test(value)) return "Enter a complete number.";
   const number = Number(value);
