@@ -10,6 +10,7 @@ export {BCH_GAMES_DICE_V1,bchGamesDiceRoll,bchGamesDiceStats,bchGamesDiceWins,bc
 export {BC_GAME_DICE_V1,BC_GAME_DICE_98_V1,bcGameDiceRoll,bcGameDiceFromHash,type BcDiceVariant} from './adapters/bc-game/dice-v1.ts';
 export {STAKE_DICE_V1,stakeDiceRoll,stakeDiceFromWord} from './adapters/stake/dice-v1.ts';
 export {DUEL_PLINKO_V1,duelPlinkoPath,duelPlinkoReplay,type DuelPlinkoStep} from './adapters/duel/plinko-v1.ts';
+export { DUEL_KENO_V1, duelKenoDraw } from "./adapters/duel/keno-v1.ts";
 export {duelServerSeedHash} from './adapters/duel/seed.ts';
 
 export {DUEL_DICE_V1,DUEL_DICE_MAX_FAIR,duelDiceRoll,duelDiceFromHash} from "./adapters/duel/dice-v1.ts";
