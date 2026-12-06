@@ -28,3 +28,4 @@ export { crashStats, drawCrashDemo, simulateCrash, validateCrashSimulation, type
 export { GAMDOM_PLINKO_V1, gamdomPlinkoSlot } from "./adapters/gamdom/plinko-v1.ts";
 export { GAMDOM_DICE_V1, gamdomDiceRoll } from "./adapters/gamdom/dice-v1.ts";
 export { GAMDOM_MINES_V1, gamdomMinesPositions } from "./adapters/gamdom/mines-v1.ts";
+export { GAMDOM_KENO_V1, gamdomKenoDraw } from "./adapters/gamdom/keno-v1.ts";

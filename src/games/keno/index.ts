@@ -1,6 +1,6 @@
-import { KENO_LIMITS } from "../../adapters/shuffle/keno-v1.ts";
 import { FIXED_SESSION_LIMITS, simulatePayouts, validateFixedSession, type FixedSessionConfig, type FixedSessionResult } from "../../sim/fixed-outcome.ts";
 
+export const KENO_LIMITS = { numbers: 40, drawn: 10, maxPicks: 10 } as const;
 export const KENO_SIMULATION_LIMITS = FIXED_SESSION_LIMITS;
 export type KenoSimulationConfig = FixedSessionConfig & { picks: number; payouts: readonly number[] };
 export type KenoSimulationResult = FixedSessionResult;
