@@ -27,3 +27,4 @@ export { SHUFFLE_CRASH_V1, SHUFFLE_CRASH_BLOCK_HASH, SHUFFLE_CRASH_MAX_RESULT, s
 export { crashStats, drawCrashDemo, simulateCrash, validateCrashSimulation, type CrashSimulationConfig, type CrashSimulationResult } from "./games/crash/index.ts";
 export { GAMDOM_PLINKO_V1, gamdomPlinkoSlot } from "./adapters/gamdom/plinko-v1.ts";
 export { GAMDOM_DICE_V1, gamdomDiceRoll } from "./adapters/gamdom/dice-v1.ts";
+export { GAMDOM_MINES_V1, gamdomMinesPositions } from "./adapters/gamdom/mines-v1.ts";
