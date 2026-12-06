@@ -1,5 +1,4 @@
-import { hmacSha512, toHex } from "../../core/crypto.ts";
-import { assertSeed } from "../../core/input.ts";
+import { gamdomSeedWord } from "./seed.ts";
 
 export const GAMDOM_PLINKO_V1 = {
   id: "gamdom-plinko-v1", operator: "gamdom", game: "plinko", algorithmVersion: "v1", status: "verified",
@@ -20,22 +19,11 @@ const BUCKET_WEIGHTS: Readonly<Record<number, readonly number[]>> = {
 
 /** Replay the landing slot, starting from the leftmost slot at zero. */
 export async function gamdomPlinkoSlot(serverSeed: string, clientSeed: string, nonce: number, rows: number): Promise<number> {
-  if (!/^[0-9a-f]{64}$/i.test(serverSeed)) throw new TypeError("Expected a revealed Gamdom server seed");
-  assertSeed(clientSeed);
-  if (!Number.isSafeInteger(nonce) || nonce < 0 || !Number.isInteger(rows) || rows < 8 || rows > 16) {
-    throw new RangeError("Invalid Gamdom Plinko nonce or rows");
+  if (!Number.isInteger(rows) || rows < 8 || rows > 16) throw new RangeError("Invalid Gamdom Plinko rows");
+  let ticket = await gamdomSeedWord(serverSeed, clientSeed, nonce) % 1_000_000;
+  for (const [slot, weight] of BUCKET_WEIGHTS[rows].entries()) {
+    if (ticket < weight) return slot;
+    ticket -= weight;
   }
-
-  const hex = toHex(await hmacSha512(serverSeed, `${clientSeed}-${nonce}`));
-  for (let offset = 0; offset + 10 <= hex.length; offset += 10) {
-    const word = Number.parseInt(hex.slice(offset, offset + 10), 16);
-    if (word >= 1_000_000_000_000) continue;
-    let ticket = word % 1_000_000;
-    for (const [slot, weight] of BUCKET_WEIGHTS[rows].entries()) {
-      if (ticket < weight) return slot;
-      ticket -= weight;
-    }
-  }
-
-  throw new Error("Gamdom Plinko digest has no usable ticket");
+  throw new Error("Gamdom Plinko bucket weights do not cover the ticket");
 }

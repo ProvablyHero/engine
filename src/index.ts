@@ -26,3 +26,4 @@ export { LIMBO_SIMULATION_LIMITS, limboStats, drawLimboDemo, validateLimboSimula
 export { SHUFFLE_CRASH_V1, SHUFFLE_CRASH_BLOCK_HASH, SHUFFLE_CRASH_MAX_RESULT, shuffleCrashReplay } from "./adapters/shuffle/crash-v1.ts";
 export { crashStats, drawCrashDemo, simulateCrash, validateCrashSimulation, type CrashSimulationConfig, type CrashSimulationResult } from "./games/crash/index.ts";
 export { GAMDOM_PLINKO_V1, gamdomPlinkoSlot } from "./adapters/gamdom/plinko-v1.ts";
+export { GAMDOM_DICE_V1, gamdomDiceRoll } from "./adapters/gamdom/dice-v1.ts";
