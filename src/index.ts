@@ -7,6 +7,7 @@ export { STAKE_PLINKO_V1, stakePlinkoPath } from "./adapters/stake/plinko-v1.ts"
 export { BC_GAME_PLINKO_V1, bcGamePlinkoPath } from "./adapters/bc-game/plinko-v1.ts";
 export { BC_GAME_KENO_V1, bcGameKenoDraw } from "./adapters/bc-game/keno-v1.ts";
 export { BC_GAME_MINES_V1, bcGameMinesPositions } from "./adapters/bc-game/mines-v1.ts";
+export { BC_GAME_LIMBO_V1, BC_GAME_LIMBO_MAX_RESULT, bcGameLimboMultiplier } from "./adapters/bc-game/limbo-v1.ts";
 export { BC_GAME_CRASH_V1, BC_GAME_CRASH_BLOCK_HASH, BC_GAME_CRASH_MAX_RESULT, bcGameCrashReplay } from "./adapters/bc-game/crash-v1.ts";
 
 export {BCH_GAMES_DICE_V1,bchGamesDiceRoll,bchGamesDiceStats,bchGamesDiceWins,bchGamesDiceFromWord,type BchDiceMode} from "./adapters/bch-games/dice-v1.ts";
