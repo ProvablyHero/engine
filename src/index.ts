@@ -43,3 +43,4 @@ export { GAMDOM_KENO_V1, gamdomKenoDraw } from "./adapters/gamdom/keno-v1.ts";
 export { GAMDOM_CRASH_V1, GAMDOM_CRASH_BLOCK_HASH, GAMDOM_CRASH_MAX_RESULT, gamdomCrashReplay } from "./adapters/gamdom/crash-v1.ts";
 export { DEGEN_DICE_V1, degenDiceRoll } from "./adapters/degen/dice-v1.ts";
 export { DEGEN_KENO_V1, DEGEN_KENO_POOLS, degenKenoDraw, type DegenKenoPool } from "./adapters/degen/keno-v1.ts";
+export { DEGEN_MINES_V1, degenMinesPositions } from "./adapters/degen/mines-v1.ts";
